@@ -1,0 +1,378 @@
+<div class="h-screen w-screen flex flex-col bg-base-100">
+
+  <!-- ══════════════════════════════════════════════════════════════
+       REPORT SCREEN (Part 4)
+  ════════════════════════════════════════════════════════════════ -->
+  @if (mode() === 'report' && readinessReport()) {
+    <div class="flex flex-col items-center justify-center min-h-screen bg-base-100 p-6">
+      <div class="card w-full max-w-md bg-base-200 shadow-2xl border border-base-300">
+        <div class="card-body gap-4">
+
+          <!-- Title -->
+          <div class="flex items-center justify-between">
+            <h2 class="card-title text-lg font-bold">Interview Complete</h2>
+            @if (readinessReport()!.terminationReason === 'consecutive_low_scores') {
+              <span class="badge badge-warning badge-sm">Early end</span>
+            } @else if (readinessReport()!.terminationReason === 'candidate_quit') {
+              <span class="badge badge-neutral badge-sm">Quit</span>
+            } @else {
+              <span class="badge badge-success badge-sm">Completed</span>
+            }
+          </div>
+
+          <!-- Readiness Score + Progress Bar -->
+          <div class="text-center py-2">
+            <p class="text-sm text-base-content/60 uppercase tracking-widest mb-1">Readiness Score</p>
+            <p class="text-5xl font-black" [ngClass]="levelColor(readinessReport()!.level)">
+              {{ readinessReport()!.readinessScore }}<span class="text-xl font-normal text-base-content/50">/100</span>
+            </p>
+            <span class="badge mt-2" [ngClass]="levelBadgeClass(readinessReport()!.level)">
+              {{ readinessReport()!.level }}
+            </span>
+          </div>
+
+          <!-- Progress bar -->
+          <div class="w-full bg-base-300 rounded-full h-4 overflow-hidden">
+            <div
+              class="h-4 rounded-full transition-all duration-1000"
+              [style.width.%]="readinessReport()!.readinessScore"
+              [ngClass]="{
+                'bg-success': readinessReport()!.readinessScore >= 90,
+                'bg-primary': readinessReport()!.readinessScore >= 75 && readinessReport()!.readinessScore < 90,
+                'bg-warning': readinessReport()!.readinessScore >= 60 && readinessReport()!.readinessScore < 75,
+                'bg-error':   readinessReport()!.readinessScore < 60
+              }">
+            </div>
+          </div>
+
+          <!-- Score breakdown mini-grid -->
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-base-100 rounded-lg p-2 flex flex-col items-center">
+              <span class="text-base-content/50 mb-1">Technical</span>
+              <span class="font-bold text-base">{{ readinessReport()!.technicalAvg }}/10</span>
+            </div>
+            <div class="bg-base-100 rounded-lg p-2 flex flex-col items-center">
+              <span class="text-base-content/50 mb-1">Communication</span>
+              <span class="font-bold text-base">{{ readinessReport()!.communicationAvg }}/10</span>
+            </div>
+            <div class="bg-base-100 rounded-lg p-2 flex flex-col items-center">
+              <span class="text-base-content/50 mb-1">Consistency</span>
+              <span class="font-bold text-base">{{ readinessReport()!.consistencyScore }}/10</span>
+            </div>
+            <div class="bg-base-100 rounded-lg p-2 flex flex-col items-center">
+              <span class="text-base-content/50 mb-1">Timing</span>
+              <span class="font-bold text-base">{{ readinessReport()!.timingScore }}/10</span>
+            </div>
+          </div>
+
+          <!-- Strengths -->
+          @if (readinessReport()!.strengths.length > 0) {
+            <div>
+              <p class="text-xs font-bold uppercase tracking-widest text-base-content/60 mb-2">Strengths</p>
+              <ul class="space-y-1">
+                @for (s of readinessReport()!.strengths; track s) {
+                  <li class="flex items-center gap-2 text-sm">
+                    <span class="text-success font-bold">•</span> {{ s }}
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          <!-- Improvements -->
+          @if (readinessReport()!.weaknesses.length > 0) {
+            <div>
+              <p class="text-xs font-bold uppercase tracking-widest text-base-content/60 mb-2">Improvements</p>
+              <ul class="space-y-1">
+                @for (w of readinessReport()!.weaknesses; track w) {
+                  <li class="flex items-center gap-2 text-sm">
+                    <span class="text-warning font-bold">•</span> {{ w }}
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+
+          <!-- Actions -->
+          <div class="flex gap-2 pt-2">
+            <a routerLink="/" class="btn btn-outline btn-sm flex-1">← Home</a>
+            <button (click)="downloadReport()" type="button" class="btn btn-primary btn-sm flex-1">
+              Download Report
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ══════════════════════════════════════════════════════════════
+       MAIN INTERVIEW SCREEN
+  ════════════════════════════════════════════════════════════════ -->
+  @if (mode() !== 'report') {
+
+    <!-- Header bar: Question progress + adaptive state -->
+    <div class="w-full bg-base-200 border-b border-base-300 px-4 py-2 flex items-center justify-between">
+      <button (click)="quitInterview()" type="button" class="btn btn-ghost btn-sm">← Quit</button>
+      <div class="flex items-center gap-3">
+        <span class="text-sm font-semibold">Question {{ questionNumber() }} / {{ totalQuestions() }}</span>
+        <span class="badge badge-outline capitalize">{{ currentCategory() || 'loading...' }}</span>
+        <span class="badge capitalize" [ngClass]="difficultyColor()">{{ currentDifficulty() }}</span>
+        @if (currentScore() !== null) {
+          <span class="badge badge-info">Last score: {{ currentScore() }}/10</span>
+        }
+      </div>
+      <div class="w-24"></div>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="w-full bg-base-300 h-1">
+      <div
+        class="bg-primary h-1 transition-all duration-500"
+        [style.width.%]="((questionNumber() - 1) / totalQuestions()) * 100">
+      </div>
+    </div>
+
+    <!-- Chat history -->
+    <div #scroll class="flex mx-auto max-w-screen-lg h-full w-full overflow-y-auto overflow-x-hidden py-5 scroll-smooth">
+      <div class="flex flex-col w-full">
+
+        @for (msg of messages(); track msg.id) {
+          <div class="chat" [class.chat-start]="msg.from === 'user'" [class.chat-end]="msg.from === 'bot'">
+            <div class="chat-header flex gap-2 items-center">
+              @if (msg.from === 'bot') {
+                <span>Interviewer</span>
+                @if (msg.type === 'response' && msg.questionNumber) {
+                  <span class="text-xs opacity-60">Q{{ msg.questionNumber }}</span>
+                }
+                @if (msg.difficulty) {
+                  <span class="badge badge-xs capitalize" [ngClass]="msg.difficulty === 'easy' ? 'badge-success' : msg.difficulty === 'medium' ? 'badge-warning' : 'badge-error'">{{ msg.difficulty }}</span>
+                }
+              } @else {
+                You
+              }
+            </div>
+            <div class="chat-bubble relative">
+              @if (msg.from === 'bot' && msg.type === 'feedback') {
+                <span class="badge badge-primary absolute -top-2 -left-2">feedback</span>
+                @if (msg.finalScore !== undefined) {
+                  <span class="badge badge-secondary absolute -top-2 right-2">Score: {{ msg.finalScore }}/10</span>
+                } @else if (msg.score !== undefined) {
+                  <span class="badge badge-secondary absolute -top-2 right-2">Score: {{ msg.score }}/10</span>
+                }
+              }
+              <article class="prose prose-sm prose-p:text-white prose-ol:text-white prose-ul:text-white mt-2">
+                @if (msg.file) {
+                  <video class="w-full bg-white rounded-lg border-4 md:w-1/2 aspect-video" [autoplay]="false" [controls]="true">
+                    <source src="{{ msg.file }}" type="video/webm" />
+                  </video>
+                }
+                <markdown ngPreserveWhitespaces>{{ msg.text }}</markdown>
+              </article>
+
+              <!-- ── Evaluation Panel (Part 3) ── -->
+              @if (msg.from === 'bot' && msg.type === 'feedback' && msg.scoreBreakdown) {
+                <div class="mt-4 rounded-xl border border-base-content/20 bg-base-200/60 p-4 text-base-content">
+                  <p class="text-xs font-bold uppercase tracking-widest mb-3 opacity-70">Evaluation</p>
+
+                  <!-- Accuracy 40% -->
+                  <div class="mb-2">
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="opacity-80">Accuracy <span class="opacity-50">(40%)</span></span>
+                      <span class="font-bold">{{ msg.scoreBreakdown.accuracy }}</span>
+                    </div>
+                    <div class="w-full bg-base-300 rounded-full h-2">
+                      <div class="bg-primary h-2 rounded-full transition-all duration-500"
+                           [style.width.%]="barWidth(msg.scoreBreakdown.accuracy)"></div>
+                    </div>
+                  </div>
+
+                  <!-- Communication 20% -->
+                  <div class="mb-2">
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="opacity-80">Communication <span class="opacity-50">(20%)</span></span>
+                      <span class="font-bold">{{ msg.scoreBreakdown.communication }}</span>
+                    </div>
+                    <div class="w-full bg-base-300 rounded-full h-2">
+                      <div class="bg-secondary h-2 rounded-full transition-all duration-500"
+                           [style.width.%]="barWidth(msg.scoreBreakdown.communication)"></div>
+                    </div>
+                  </div>
+
+                  <!-- Completeness 20% -->
+                  <div class="mb-2">
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="opacity-80">Completeness <span class="opacity-50">(20%)</span></span>
+                      <span class="font-bold">{{ msg.scoreBreakdown.completeness }}</span>
+                    </div>
+                    <div class="w-full bg-base-300 rounded-full h-2">
+                      <div class="bg-accent h-2 rounded-full transition-all duration-500"
+                           [style.width.%]="barWidth(msg.scoreBreakdown.completeness)"></div>
+                    </div>
+                  </div>
+
+                  <!-- Confidence 10% -->
+                  <div class="mb-2">
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="opacity-80">Confidence <span class="opacity-50">(10%)</span></span>
+                      <span class="font-bold">{{ msg.scoreBreakdown.confidence }}</span>
+                    </div>
+                    <div class="w-full bg-base-300 rounded-full h-2">
+                      <div class="bg-info h-2 rounded-full transition-all duration-500"
+                           [style.width.%]="barWidth(msg.scoreBreakdown.confidence)"></div>
+                    </div>
+                  </div>
+
+                  <!-- Relevance 10% -->
+                  <div class="mb-2">
+                    <div class="flex justify-between text-xs mb-1">
+                      <span class="opacity-80">Relevance <span class="opacity-50">(10%)</span></span>
+                      <span class="font-bold">{{ msg.scoreBreakdown.relevance }}</span>
+                    </div>
+                    <div class="w-full bg-base-300 rounded-full h-2">
+                      <div class="bg-success h-2 rounded-full transition-all duration-500"
+                           [style.width.%]="barWidth(msg.scoreBreakdown.relevance)"></div>
+                    </div>
+                  </div>
+
+                  <!-- Timing adjustment -->
+                  <div class="mt-3 flex items-center justify-between text-xs border-t border-base-content/10 pt-2">
+                    <span class="opacity-70">Response time</span>
+                    <span class="opacity-70">{{ msg.responseTimeSec }}s</span>
+                  </div>
+                  @if (msg.timingBonus !== undefined && msg.timingBonus !== 0) {
+                    <div class="flex items-center justify-between text-xs mt-1">
+                      <span [class.text-success]="(msg.timingBonus ?? 0) > 0"
+                            [class.text-error]="(msg.timingBonus ?? 0) < 0"
+                            class="font-semibold">
+                        {{ timingLabel(msg.timingBonus ?? 0) }}
+                      </span>
+                      <span [class.text-success]="(msg.timingBonus ?? 0) > 0"
+                            [class.text-error]="(msg.timingBonus ?? 0) < 0"
+                            class="font-bold">
+                        {{ (msg.timingBonus ?? 0) > 0 ? '+' : '' }}{{ msg.timingBonus }}
+                      </span>
+                    </div>
+                  }
+
+                  <!-- Final score summary -->
+                  <div class="mt-3 flex items-center justify-between rounded-lg bg-base-100 px-3 py-2">
+                    <span class="text-sm font-semibold">Final Score</span>
+                    <span class="text-lg font-bold text-primary">{{ msg.finalScore ?? msg.score }}<span class="text-xs font-normal opacity-60">/10</span></span>
+                  </div>
+                </div>
+              }
+              <!-- ── /Evaluation Panel ── -->
+
+            </div>
+          </div>
+        }
+
+      </div>
+    </div>
+
+    <!-- Question panel + answer UI -->
+    <div class="w-full bg-base-200 border-t border-base-300 p-4">
+      <div class="mx-auto max-w-screen-lg">
+
+        @switch (mode()) {
+
+          @case ('typing') {
+            <!-- Current question card -->
+            <div class="card bg-base-100 shadow mb-3">
+              <div class="card-body py-3 px-4">
+                <div class="flex justify-between items-start gap-4">
+                  <div class="flex-1">
+                    <p class="text-xs text-base-content/60 mb-1 uppercase tracking-wide">
+                      Question {{ questionNumber() }} · {{ currentCategory() }} · <span class="capitalize">{{ currentDifficulty() }}</span>
+                    </p>
+                    <p class="text-sm font-medium">{{ currentQuestion() }}</p>
+                  </div>
+                  <!-- Timer -->
+                  <div class="flex flex-col items-center shrink-0">
+                    <span class="text-xs text-base-content/60">Time Left</span>
+                    <span
+                      class="text-xl font-mono font-bold"
+                      [class.text-error]="timeLeft() <= 30"
+                      [class.text-warning]="timeLeft() > 30 && timeLeft() <= 60"
+                      [class.text-success]="timeLeft() > 60">
+                      {{ timerDisplay() }}
+                    </span>
+                    @if (timeLeft() <= 30) {
+                      <span class="text-xs text-success font-semibold animate-pulse">⚡ Bonus zone!</span>
+                    }
+                  </div>
+                </div>
+                <!-- Answer text area -->
+                <div class="mt-2 flex gap-2">
+                  <textarea
+                    class="textarea textarea-bordered flex-1 text-sm resize-none"
+                    rows="3"
+                    placeholder="Type your answer here..."
+                    [(ngModel)]="textAnswerValue"
+                    [ngModelOptions]="{standalone: true}">
+                  </textarea>
+                  <div class="flex flex-col gap-2">
+                    <button (click)="submitTextAnswer()" type="button" class="btn btn-primary btn-sm h-full">
+                      Submit
+                    </button>
+                    <button (click)="openModalRecording()" type="button" class="btn btn-outline btn-sm h-auto py-2">
+                      <mat-icon>mic</mat-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+
+          @case ('recording') {
+            <div class="flex justify-between items-center">
+              <p class="text-sm text-base-content/60">Question {{ questionNumber() }} / {{ totalQuestions() }}</p>
+              <div class="flex gap-2">
+                <button (click)="mode.set('typing')" type="button" class="btn btn-outline btn-sm">Type instead</button>
+                <button (click)="openModalRecording()" type="button" class="btn btn-primary">
+                  <mat-icon>mic</mat-icon> Record response
+                </button>
+              </div>
+            </div>
+          }
+
+          @case ('question') {
+            <div class="flex justify-between items-center">
+              <div>
+                @if (currentScore() !== null) {
+                  <p class="text-sm">
+                    Last answer scored <strong>{{ currentScore() }}/10</strong>
+                    @if ((currentScore() ?? 5) > 8) {
+                      <span class="text-success ml-1">↑ Difficulty increased</span>
+                    } @else if ((currentScore() ?? 5) < 4) {
+                      <span class="text-warning ml-1">↓ Difficulty decreased</span>
+                    }
+                  </p>
+                }
+              </div>
+              @if (questionNumber() >= totalQuestions()) {
+                <button (click)="generateReport()" type="button" class="btn btn-success">
+                  Finish & See Report
+                </button>
+              } @else {
+                <button (click)="nextQuestion()" type="button" class="btn btn-primary">
+                  Next Question →
+                </button>
+              }
+            </div>
+          }
+
+          @case ('loading') {
+            <div class="flex justify-center py-2">
+              <span class="loading loading-spinner loading-lg"></span>
+            </div>
+          }
+
+        }
+
+      </div>
+    </div>
+
+  }
+</div>
