@@ -1,166 +1,435 @@
-![capture](/images/interview.jpg)
+# InterviewPulse – Adaptive AI Interview Readiness Platform
 
-# AI Interview Simulator
+## 🚀 Overview
 
-AI Interview Simulator is an web application designed to improve your interview preparation. Using AI technology, it analyzes your answers and provides constructive feedback on how to improve. Using your device's camera and microphone, this tool provides a comprehensive, real-time assessment to help you excel in your next interview.
+**InterviewPulse** is an intelligent interview simulation and readiness assessment platform that evaluates candidates through adaptive interview sessions and generates a comprehensive **Interview Readiness Score**.
 
-## 🚀 Services
+The platform simulates real-world technical interviews by processing structured interview logs, tracking candidate performance, applying adaptive questioning logic, enforcing timing constraints, and producing a final readiness assessment based on predefined evaluation rules.
 
-- Backend: https://interview-api.nicobytes.com/
-- Frontend: https://interview.nicobytes.com/
+Built entirely on Cloudflare's edge ecosystem, InterviewPulse delivers low-latency AI-powered interview experiences without relying on traditional server infrastructure.
 
-## 🧱 Stack
+---
 
-- Frontend
-  - Framework: [Angular](https://angular.dev/)
-  - Styling: [Tailwind CSS](https://tailwindcss.com/)
-  - Headless component primitives: [Angular CDK](https://material.angular.io)
-- Backend: 
-  - API: [HonoJS](https://honojs.com/)
-  - LangChainJS: [LangChainJS](https://langchainjs.com/)
-- Infrastructure:
-  - Cloudflare Pages
-  - Clodflare Workers
-  - Workers AI Models
-    - @cf/openai/whisper
-    - @cf/meta/llama-2-7b-chat-fp16
-    - openai-tts
-  - Storage: R2
-  - Database: D1 to chat memory
+## ✨ Key Features
 
-## 🚀 Quickstart
+### 🎯 AI-Powered Interview Simulation
 
-### 1. Fork and Clone repo
+* Dynamic interview sessions driven by Large Language Models
+* Realistic interviewer behavior and conversational flow
+* Technical and behavioral question support
+* Context-aware follow-up questions
 
-Fork the repo to your Github account, then run the following command to clone the repo:
+### 📊 Interview Readiness Scoring Engine
 
+* Processes complete interview logs
+* Evaluates answer quality and consistency
+* Tracks response timing and confidence
+* Maintains interview state throughout the session
+* Produces a final Interview Readiness Score
+
+### 🔄 Adaptive Interview Logic
+
+* Difficulty adjustment based on candidate performance
+* Intelligent progression through interview stages
+* Performance-aware follow-up generation
+* Early termination conditions when applicable
+
+### 🎙️ Voice-Based Interviews
+
+* Audio answer recording
+* Speech-to-text transcription using Whisper
+* Seamless voice interaction workflow
+
+### 📈 Detailed Performance Analytics
+
+* Section-wise scoring
+* Strength and weakness identification
+* Readiness insights
+* Improvement recommendations
+
+### 🌐 Fully Edge-Native Architecture
+
+* Global low-latency deployment
+* Serverless infrastructure
+* Automatic scalability
+* Zero server management
+
+---
+
+# 🏗️ System Architecture
+
+```text
+┌────────────────────┐
+│   Angular Web App  │
+└──────────┬─────────┘
+           │
+           ▼
+┌────────────────────┐
+│ Cloudflare Worker  │
+│      (Hono API)    │
+└──────────┬─────────┘
+           │
+ ┌─────────┼─────────┐
+ │         │         │
+ ▼         ▼         ▼
+D1 DB     R2      Workers AI
+(SQLite) Storage  (LLM)
+           │
+           ▼
+      LangChain
+      Orchestration
 ```
-git clone git@github.com/nicobytes/interview-cloudflare-ai
+
+---
+
+# 🛠️ Technology Stack
+
+## Backend (`apps/api`)
+
+| Layer             | Technology            |
+| ----------------- | --------------------- |
+| Runtime           | Cloudflare Workers    |
+| Framework         | Hono 4.2              |
+| API Documentation | Swagger UI            |
+| AI Model          | Cloudflare Workers AI |
+| LLM Orchestration | LangChain             |
+| Speech-to-Text    | OpenAI Whisper        |
+| Database          | Cloudflare D1         |
+| ORM               | Drizzle ORM           |
+| File Storage      | Cloudflare R2         |
+| Validation        | Zod                   |
+| Language          | TypeScript 5.4        |
+| Deployment        | Wrangler CLI          |
+
+---
+
+## Frontend (`apps/webapp`)
+
+| Layer                | Technology                    |
+| -------------------- | ----------------------------- |
+| Framework            | Angular 17                    |
+| UI Components        | Angular Material              |
+| Styling              | Tailwind CSS + DaisyUI + SCSS |
+| Markdown Rendering   | ngx-markdown                  |
+| Notifications        | ngx-toastr                    |
+| Audio Recording      | extendable-media-recorder     |
+| HTTP Client          | Angular HttpClient            |
+| Reactive Programming | RxJS                          |
+| Language             | TypeScript 5.4                |
+| Testing              | Karma + Jasmine               |
+| Deployment           | Cloudflare Pages              |
+
+---
+
+## Infrastructure
+
+| Concern              | Technology                 |
+| -------------------- | -------------------------- |
+| Hosting              | Cloudflare Workers + Pages |
+| Database             | Cloudflare D1              |
+| Object Storage       | Cloudflare R2              |
+| AI Inference         | Cloudflare Workers AI      |
+| CI/CD                | GitHub Actions             |
+| Repository Structure | Monorepo                   |
+
+---
+
+# 🧠 Interview Simulation Engine
+
+The core engine processes structured interview logs and evaluates candidates using a state-driven scoring framework.
+
+## Evaluation Pipeline
+
+```text
+Interview Session
+       │
+       ▼
+Question Processing
+       │
+       ▼
+Response Evaluation
+       │
+       ▼
+Timing Analysis
+       │
+       ▼
+Adaptive State Updates
+       │
+       ▼
+Score Aggregation
+       │
+       ▼
+Readiness Assessment
 ```
 
-### 2. Install dependencies
+---
 
+## Core Evaluation Factors
+
+### Answer Quality
+
+* Technical correctness
+* Completeness
+* Relevance
+* Clarity of explanation
+
+### Communication
+
+* Structured responses
+* Confidence indicators
+* Conciseness
+* Professionalism
+
+### Timing Metrics
+
+* Response latency
+* Thinking time
+* Consistency across questions
+
+### Adaptability
+
+* Performance under increasing difficulty
+* Recovery after mistakes
+* Handling follow-up questions
+
+### Interview Progression
+
+* Stage transitions
+* Difficulty adjustments
+* Exit condition evaluation
+
+---
+
+# 📂 Project Structure
+
+```text
+InterviewPulse/
+│
+├── apps/
+│   │
+│   ├── api/
+│   │   ├── src/
+│   │   ├── drizzle/
+│   │   ├── migrations/
+│   │   └── wrangler.toml
+│   │
+│   └── webapp/
+│       ├── src/
+│       ├── assets/
+│       └── angular.json
+│
+├── .github/
+│   └── workflows/
+│       ├── api-deploy.yml
+│       └── webapp-deploy.yml
+│
+├── package.json
+├── turbo.json
+└── README.md
 ```
-cd apps/website
-npm i
 
+---
+
+# ⚙️ Local Development
+
+## Prerequisites
+
+* Node.js 20+
+* npm or pnpm
+* Cloudflare Account
+* Wrangler CLI
+
+---
+
+## Clone Repository
+
+```bash
+git clone https://github.com/your-username/interview-pulse.git
+cd interview-pulse
+```
+
+---
+
+## Install Dependencies
+
+```bash
+npm install
+```
+
+---
+
+# Backend Setup
+
+Navigate to API:
+
+```bash
 cd apps/api
-npm i
 ```
 
-### 3. Run app locally
+Create environment configuration:
 
+```bash
+cp .env.example .env
 ```
-cd apps/website
-ng serve
-# check the app in http://localhost:4200
 
+Configure:
+
+```env
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_API_TOKEN=
+D1_DATABASE_ID=
+R2_BUCKET_NAME=
+OPENAI_API_KEY=
+```
+
+Run locally:
+
+```bash
+npm run dev
+```
+
+---
+
+# Frontend Setup
+
+Navigate to webapp:
+
+```bash
+cd apps/webapp
+```
+
+Start Angular application:
+
+```bash
+npm install
+npm start
+```
+
+Application:
+
+```text
+http://localhost:4200
+```
+
+---
+
+# Database Migration
+
+Generate migration:
+
+```bash
+npm run db:generate
+```
+
+Apply migration:
+
+```bash
+npm run db:migrate
+```
+
+Open Drizzle Studio:
+
+```bash
+npm run db:studio
+```
+
+---
+
+# API Documentation
+
+Swagger UI:
+
+```text
+/api/docs
+```
+
+Provides:
+
+* Endpoint testing
+* Request schemas
+* Response schemas
+* OpenAPI documentation
+
+---
+
+# Deployment
+
+## Deploy Backend
+
+```bash
 cd apps/api
-npm run dev:remote
-# check the app in http://localhost:3100/docs
+npm run deploy
 ```
 
-## 🚀 Backend
+or
 
-The backend is built with HonoJS and Cloudfare Workers, a platform for building serverless applications that run on Cloudflare's global network.
-
-![capture](/images/interview_docs.jpg)
-
-### Folder structure
-
-The backend app is organized in the following folder structure:
-
-```sh
-.src/
-├── bindings.ts
-├── db
-│   └── schema.ts
-├── dtos
-│   ├── feedback.dto.ts
-│   ├── message.dto.ts
-│   └── simulation.dto.ts
-├── index.ts
-├── middlewares
-│   └── db.middleware.ts
-├── routes
-│   ├── createFeedback.ts
-│   ├── createQuestion.ts
-│   ├── createSimulation.ts
-│   └── createTranscript.ts
-├── services
-│   ├── llm.service.ts
-│   ├── openai.service.ts
-│   ├── simulation.service.ts
-│   └── whisper.service.ts
-└── types.ts
+```bash
+wrangler deploy
 ```
 
-## 🚀 Frontend
+---
 
-The frontend is built with Angular, a platform and framework for building web applications using HTML, CSS and TypeScript.
+## Deploy Frontend
 
-
-### Responsive design
-
-![capture](/images/interview.jpg)
-![capture](/images/interview_desk.jpg)
-![capture](/images/interview_chat.jpg)
-
-### Using Angular Signals
-
-The application uses Angular signals like a reactive pattern to communicate between components, services, and directives.
-
-### Folder structure
-
-The frontend app is organized in the following folder structure:
-
-```sh
-.
-├── app
-│   ├── app.component.ts
-│   ├── app.config.ts
-│   ├── app.routes.ts
-│   ├── components
-│   │   ├── header
-│   │   │   ├── header.component.html
-│   │   │   └── header.component.ts
-│   │   └── modal-recording
-│   │       ├── modal-recording.component.html
-│   │       └── modal-recording.component.ts
-│   ├── models
-│   │   └── message.model.ts
-│   ├── pages
-│   │   ├── create
-│   │   │   ├── create.component.html
-│   │   │   └── create.component.ts
-│   │   ├── home
-│   │   │   ├── home.component.html
-│   │   │   └── home.component.ts
-│   │   └── simulator
-│   │       ├── simulator.component.html
-│   │       └── simulator.component.ts
-│   └── services
-│       └── api.service.ts
-├── assets
-│   └── images
-│       ├── background.png
-│       └── interview.jpg
-├── environments
-│   ├── environment.development.ts
-│   └── environment.ts
-├── favicon.ico
-├── index.html
-├── main.ts
-└── styles.scss
+```bash
+cd apps/webapp
+npm run build
+wrangler pages deploy dist
 ```
 
-## 🚀 Deployment
+---
 
-This project was structured as a monorepo, with the frontend and backend in the same repository, and with Github actions to detect changes in the code and deploy the app to the cloud. As part of CI/CD, the project has a linter and build step before deploying the app. The project has automatic deployment to Cloudflare Workers for the API, the frontend in Cloudflare pages.
+# CI/CD
 
-![capture](/images/interview_ci.jpg)
+Automated deployments are handled through GitHub Actions:
 
+### API Deployment
 
+```text
+.github/workflows/api-deploy.yml
+```
 
+### Frontend Deployment
 
+```text
+.github/workflows/webapp-deploy.yml
+```
 
+Triggered automatically on push to the main branch.
+
+---
+
+# Why InterviewPulse?
+
+### Realistic Interview Simulation
+
+Creates an authentic interview environment with adaptive questioning and stateful evaluation.
+
+### Accurate Readiness Assessment
+
+Generates a comprehensive readiness score based on performance, timing, consistency, and interview progression.
+
+### Edge-Native Performance
+
+Powered entirely by Cloudflare's global network for minimal latency and maximum scalability.
+
+### Modern AI Stack
+
+Combines LLMs, speech recognition, structured evaluation logic, and cloud-native infrastructure into a single intelligent platform.
+
+---
+
+# Future Enhancements
+
+* Multi-round interview workflows
+* Company-specific interview templates
+* Coding challenge integration
+* Live interviewer dashboard
+* AI-generated personalized study plans
+* Resume-based interview customization
+* Advanced analytics and benchmarking
+
+---
+
+**InterviewPulse – Adaptive AI Interview Readiness Platform**
+*Measure. Improve. Get Interview Ready.* 🚀
